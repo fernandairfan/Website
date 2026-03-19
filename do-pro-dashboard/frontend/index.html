@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>DO Dashboard PRO</title>
+</head>
+<body>
+<h1>Dashboard</h1>
+
+<input id="userid" placeholder="Telegram ID"><br>
+<input id="apikey" placeholder="API Key"><br>
+<button onclick="save()">Save API</button>
+<button onclick="load()">Load VPS</button>
+
+<ul id="list"></ul>
+
+<script>
+async function save(){
+  const userId = document.getElementById('userid').value;
+  const apiKey = document.getElementById('apikey').value;
+  await fetch('http://localhost:3001/login',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({userId, apiKey})
+  });
+  alert('saved');
+}
+
+async function load(){
+  const userId = document.getElementById('userid').value;
+  const res = await fetch('http://localhost:3001/droplets/'+userId);
+  const data = await res.json();
+
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+
+  if(!data.droplets){
+    list.innerHTML='error';
+    return;
+  }
+
+  data.droplets.forEach(d=>{
+    const li=document.createElement('li');
+    li.innerText=d.name+" - "+d.networks.v4[0].ip_address;
+    list.appendChild(li);
+  });
+}
+</script>
+</body>
+</html>
